@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Catalog } from '@/types/catalog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -54,11 +54,14 @@ export function PDFGeneratorModal({
     onOpenChange(false);
   };
 
-  // Reset selection when modal opens
-  const handleOpenChange = (newOpen: boolean) => {
-    if (newOpen && currentCatalogId) {
-      setSelectedIds([currentCatalogId]);
+  // Reset selection whenever the modal opens
+  useEffect(() => {
+    if (open) {
+      setSelectedIds(currentCatalogId ? [currentCatalogId] : []);
     }
+  }, [open, currentCatalogId]);
+
+  const handleOpenChange = (newOpen: boolean) => {
     onOpenChange(newOpen);
   };
 
