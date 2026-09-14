@@ -273,6 +273,7 @@ const Index = () => {
         }}
         canEdit={canEdit}
         onDuplicateWithoutPrices={handleDuplicateWithoutPrices}
+        onAdjustPrices={() => setIsPriceAdjustOpen(true)}
         onSignIn={() => navigate('/auth')}
         onSignOut={signOut}
       />
@@ -398,6 +399,20 @@ const Index = () => {
         onOpenChange={setIsCardModalOpen}
         catalogs={catalogs}
         currentCatalogId={currentCatalog?.id ?? null}
+      />
+
+      <PriceAdjustModal
+        open={isPriceAdjustOpen}
+        onOpenChange={setIsPriceAdjustOpen}
+        productCount={products.filter((p) => !p.isPageBreak && p.price > 0).length}
+        sampleTotal={products.reduce((sum, p) => (p.isPageBreak ? sum : sum + p.price), 0)}
+        onApply={(percent) => {
+          adjustAllPrices(percent);
+          toast({
+            title: 'Preços ajustados!',
+            description: `Todos os preços foram ${percent > 0 ? 'aumentados' : 'reduzidos'} em ${Math.abs(percent)}%. Salve o projeto para confirmar.`,
+          });
+        }}
       />
     </div>
   );
