@@ -57,6 +57,7 @@ interface CatalogHeaderProps {
   onSignIn: () => void;
   onSignOut: () => void;
   onDuplicateWithoutPrices: () => void;
+  onAdjustPrices: () => void;
 }
 
 
