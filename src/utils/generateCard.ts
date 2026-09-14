@@ -16,29 +16,28 @@ export async function generateProductCardBlob(product: Product): Promise<{ blob:
   container.style.top = '0';
   document.body.appendChild(container);
 
-  // Create the card element - matching PDF proportions
-  // PDF card: ~87.5mm width, keeping similar aspect ratio
+  // Create a larger card with the product image as the main visual focus
   const card = document.createElement('div');
-  card.style.width = '350px';
+  card.style.width = '480px';
   card.style.backgroundColor = '#fafafa';
   card.style.border = '1px solid #dcdcdc';
   card.style.borderRadius = '12px';
   card.style.overflow = 'hidden';
   card.style.fontFamily = 'Helvetica, Arial, sans-serif';
-  card.style.padding = '16px';
+  card.style.padding = '18px';
 
   // Image section - centered like in PDF
   const imageContainer = document.createElement('div');
   imageContainer.style.width = '100%';
   imageContainer.style.display = 'flex';
   imageContainer.style.justifyContent = 'center';
-  imageContainer.style.marginBottom = '20px';
+  imageContainer.style.marginBottom = '18px';
 
   if (product.image) {
     const img = document.createElement('img');
     img.crossOrigin = 'anonymous';
-    img.style.width = '220px';
-    img.style.height = '220px';
+    img.style.width = '444px';
+    img.style.height = '444px';
     img.style.objectFit = 'cover';
     
     // Wait for image to load
@@ -52,8 +51,8 @@ export async function generateProductCardBlob(product: Product): Promise<{ blob:
   } else {
     // Placeholder for no image - matching PDF style
     const placeholder = document.createElement('div');
-    placeholder.style.width = '220px';
-    placeholder.style.height = '220px';
+    placeholder.style.width = '444px';
+    placeholder.style.height = '444px';
     placeholder.style.backgroundColor = '#f0f0f0';
     imageContainer.appendChild(placeholder);
   }
