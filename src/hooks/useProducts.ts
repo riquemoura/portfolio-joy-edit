@@ -253,6 +253,7 @@ export function useProducts(catalogId: string | null) {
     updateProduct,
     removeProduct,
     removeAllPageBreaks,
+    adjustAllPrices,
     reorderProducts,
     moveProductTo,
     saveProducts,
