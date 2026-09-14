@@ -13,6 +13,7 @@ import { BackgroundModal } from '@/components/BackgroundModal';
 import { CatalogSelector } from '@/components/CatalogSelector';
 import { PDFGeneratorModal } from '@/components/PDFGeneratorModal';
 import { CardExportModal } from '@/components/CardExportModal';
+import { PriceAdjustModal } from '@/components/PriceAdjustModal';
 import { generateCatalogPDF, CatalogData } from '@/utils/generatePDF';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -32,7 +33,7 @@ const Index = () => {
     selectCatalog,
   } = useCatalogs();
 
-  const { products, addProduct, addPageBreak, updateProduct, removeProduct, removeAllPageBreaks, saveProducts, loadProducts, isSaving, isLoading, reorderProducts, moveProductTo } = useProducts(currentCatalog?.id ?? null);
+  const { products, addProduct, addPageBreak, updateProduct, removeProduct, removeAllPageBreaks, adjustAllPrices, saveProducts, loadProducts, isSaving, isLoading, reorderProducts, moveProductTo } = useProducts(currentCatalog?.id ?? null);
   
   const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const [isProductFormOpen, setIsProductFormOpen] = useState(false);
@@ -40,6 +41,7 @@ const Index = () => {
   const [isCatalogSelectorOpen, setIsCatalogSelectorOpen] = useState(false);
   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false);
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
+  const [isPriceAdjustOpen, setIsPriceAdjustOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [isEditingOrder, setIsEditingOrder] = useState(false);
