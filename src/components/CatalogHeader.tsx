@@ -17,6 +17,7 @@ import {
   LogOut,
   Menu,
   CopyX,
+  Percent,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -57,6 +58,7 @@ interface CatalogHeaderProps {
   onSignIn: () => void;
   onSignOut: () => void;
   onDuplicateWithoutPrices: () => void;
+  onAdjustPrices: () => void;
 }
 
 
@@ -80,6 +82,7 @@ export function CatalogHeader({
   onSignIn,
   onSignOut,
   onDuplicateWithoutPrices,
+  onAdjustPrices,
 }: CatalogHeaderProps) {
 
   const [isEditing, setIsEditing] = useState(false);
@@ -176,6 +179,10 @@ export function CatalogHeader({
                   <DropdownMenuItem onClick={onCustomizeBackground}>
                     <ImageIcon className="mr-2 h-4 w-4" />
                     Customizar Fundo
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={onAdjustPrices}>
+                    <Percent className="mr-2 h-4 w-4" />
+                    Ajustar Preços (%)
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={onDuplicateWithoutPrices}>
                     <CopyX className="mr-2 h-4 w-4" />

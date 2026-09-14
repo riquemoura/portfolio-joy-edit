@@ -215,6 +215,17 @@ export function useProducts(catalogId: string | null) {
     setProducts((prev) => prev.filter((product) => !product.isPageBreak));
   }, []);
 
+  // Ajusta o preço de todos os produtos por uma porcentagem (+ aumenta, - diminui)
+  const adjustAllPrices = useCallback((percent: number) => {
+    setProducts((prev) =>
+      prev.map((product) => {
+        if (product.isPageBreak || !product.price) return product;
+        const newPrice = Math.max(0, Math.round(product.price * (1 + percent / 100) * 100) / 100);
+        return { ...product, price: newPrice };
+      })
+    );
+  }, []);
+
   const reorderProducts = useCallback((startIndex: number, endIndex: number) => {
     setProducts((prev) => {
       const result = Array.from(prev);
@@ -242,6 +253,7 @@ export function useProducts(catalogId: string | null) {
     updateProduct,
     removeProduct,
     removeAllPageBreaks,
+    adjustAllPrices,
     reorderProducts,
     moveProductTo,
     saveProducts,
