@@ -1,6 +1,5 @@
 import jsPDF from 'jspdf';
 import { Product } from '@/types/product';
-import { MAX_PRODUCT_DESCRIPTION_LENGTH } from '@/constants/product';
 
 const formatPrice = (price: number) => {
   return new Intl.NumberFormat('pt-BR', {
@@ -147,32 +146,66 @@ export async function generateCatalogPDF(
       pdf.setDrawColor(220, 220, 220);
       pdf.roundedRect(x, y, cardWidth, rowHeight, 3, 3, 'FD');
 
+      const textX = x + cardPadding;
+      const textWidth = cardWidth - cardPadding * 2;
+      const cardBottomY = y + rowHeight;
+      const priceFontSize = 13;
+      const priceY = cardBottomY - cardPadding - 1;
+      const descMaxBottom = priceY - 5.5;
+      const descBaseFontSize = 8;
+      const fullDescription = product.description || '';
+
+      // Auto-regulação: mantém a descrição COMPLETA. Primeiro reduz levemente a
+      // fonte (8 → 7pt); se ainda não couber, diminui a foto aos poucos (70 → 54mm);
+      // só então desce a fonte até 6pt. Reticências apenas em último caso extremo.
+      const tryFit = (imgSize: number, size: number) => {
+        const descStartY = y + cardPadding + imgSize + 14;
+        const lineH = lineHeight * (size / descBaseFontSize);
+        const maxLines = Math.max(1, Math.floor((descMaxBottom - descStartY) / lineH) + 1);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(size);
+        const lines: string[] = pdf.splitTextToSize(fullDescription, textWidth);
+        return { fits: lines.length <= maxLines, lines, maxLines, descStartY, lineH, size, imgSize };
+      };
+      let fit = tryFit(imageSize, descBaseFontSize);
+      const attempts: Array<[number, number]> = [];
+      for (const sz of [7.5, 7]) attempts.push([imageSize, sz]);
+      for (let im = imageSize - 2; im >= 54; im -= 2) attempts.push([im, 7]);
+      for (const sz of [6.5, 6]) attempts.push([54, sz]);
+      for (const [im, sz] of attempts) {
+        if (fit.fits) break;
+        fit = tryFit(im, sz);
+      }
+      let descLines = fit.lines;
+      if (!fit.fits) {
+        descLines = fit.lines.slice(0, fit.maxLines);
+        let last = descLines[descLines.length - 1] || '';
+        while (last.length > 0 && pdf.getTextWidth(last + '…') > textWidth) last = last.slice(0, -1);
+        descLines[descLines.length - 1] = last + '…';
+      }
+      const curImg = fit.imgSize;
+      const descFontSize = fit.size;
+      const descLineH = fit.lineH;
+      const descStartY = fit.descStartY;
+
       // Product image - centered at top
-      const imgX = x + (cardWidth - imageSize) / 2;
+      const imgX = x + (cardWidth - curImg) / 2;
       const imgY = y + cardPadding;
 
       if (product.image) {
         try {
           const img = await loadImage(product.image);
-          pdf.addImage(img, 'JPEG', imgX, imgY, imageSize, imageSize);
+          pdf.addImage(img, 'JPEG', imgX, imgY, curImg, curImg);
         } catch (error) {
           pdf.setFillColor(240, 240, 240);
-          pdf.rect(imgX, imgY, imageSize, imageSize, 'F');
+          pdf.rect(imgX, imgY, curImg, curImg, 'F');
         }
       } else {
         pdf.setFillColor(240, 240, 240);
-        pdf.rect(imgX, imgY, imageSize, imageSize, 'F');
+        pdf.rect(imgX, imgY, curImg, curImg, 'F');
       }
 
-      // Text area below image — tudo deve caber dentro do card (grade fixa)
-      const textY = imgY + imageSize + 5;
-      const textX = x + cardPadding;
-      const textWidth = cardWidth - cardPadding * 2;
-      const cardBottomY = y + rowHeight;
-
-      // Price ancorado na base do card (posição fixa, mesma em todos os cards)
-      const priceFontSize = 13;
-      const priceY = cardBottomY - cardPadding - 1;
+      const textY = imgY + curImg + 5;
 
       // Product name (1 linha)
       pdf.setFont('helvetica', 'bold');
@@ -180,44 +213,6 @@ export async function generateCatalogPDF(
       pdf.setTextColor(40, 40, 40);
       const nameLines = pdf.splitTextToSize(product.name, textWidth);
       pdf.text(nameLines.slice(0, 1), textX, textY + 4);
-
-      // Description com auto-regulação de fonte: reduz o tamanho da fonte
-      // (8pt → 6pt) até que o texto completo caiba no espaço do card.
-      // Só trunca com reticências como último recurso (fonte mínima).
-      const descStartY = textY + 9;
-      const descMaxBottom = priceY - 7; // folga antes do preço
-      const descBaseFontSize = 8;
-      const descMinFontSize = 6;
-
-      // Aplica o limite máximo de caracteres como salvaguarda
-      const limitedDescription = (product.description || '').slice(0, MAX_PRODUCT_DESCRIPTION_LENGTH);
-
-      let descFontSize = descBaseFontSize;
-      let descLineH = lineHeight;
-      let allDescLines: string[] = [];
-      let descLines: string[] = [];
-
-      // Tenta encaixar o texto completo reduzindo a fonte gradualmente
-      for (let size = descBaseFontSize; size >= descMinFontSize; size -= 0.5) {
-        descFontSize = size;
-        descLineH = lineHeight * (size / descBaseFontSize);
-        const maxLines = Math.max(1, Math.floor((descMaxBottom - descStartY) / descLineH));
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(size);
-        allDescLines = pdf.splitTextToSize(limitedDescription, textWidth);
-        if (allDescLines.length <= maxLines || size === descMinFontSize) {
-          descLines = allDescLines.slice(0, maxLines);
-          // Último recurso: trunca com reticências apenas na fonte mínima
-          if (allDescLines.length > maxLines && descLines.length > 0) {
-            let last = descLines[descLines.length - 1];
-            while (last.length > 0 && pdf.getTextWidth(last + '…') > textWidth) {
-              last = last.slice(0, -1);
-            }
-            descLines[descLines.length - 1] = last + '…';
-          }
-          break;
-        }
-      }
 
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(descFontSize);
