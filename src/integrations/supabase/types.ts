@@ -22,6 +22,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           background_image?: string | null
           created_at?: string
@@ -51,6 +52,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           catalog_id: string
           created_at?: string
@@ -97,6 +99,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string
           catalog_id: string
@@ -134,6 +137,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string
           catalog_id: string
@@ -174,6 +178,7 @@ export type Database = {
           price: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string | null
           catalog_id?: string | null
@@ -216,6 +221,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string
           catalog_id: string
@@ -257,6 +263,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string
           catalog_id: string
@@ -290,6 +297,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
